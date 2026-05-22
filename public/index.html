@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Afro Groove Agency — Book Now</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+  :root {
+    --ink: #0e1a13;
+    --forest: #1a3d2b;
+    --canopy: #2e6b44;
+    --gold: #c8922a;
+    --gold-pale: #f5e6c8;
+    --cream: #f7f3ec;
+    --paper: #fdfaf5;
+    --border: rgba(14,26,19,0.12);
+    --muted: #6b7a71;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--forest);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 2px solid var(--gold);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  .logo em { color: var(--gold); font-style: normal; }
+  .header-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+  .admin-link {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .admin-link:hover { color: var(--gold); }
+
+  /* Hero */
+  .hero {
+    background: var(--forest);
+    padding: 60px 40px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(200,146,42,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-sub {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  /* Main layout */
+  .main {
+    max-width: 680px;
+    margin: -32px auto 0;
+    padding: 0 20px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    padding: 24px 28px 0;
+    box-shadow: 0 4px 40px rgba(14,26,19,0.08);
+  }
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .ps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+  .ps:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+  .ps-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    z-index: 1;
+    transition: all 0.25s;
+    letter-spacing: 0;
+  }
+  .ps-dot.active { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .ps-dot.done { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .ps-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+  .ps-label.active { color: var(--forest); font-weight: 600; }
+
+  /* Card body */
+  .card-body {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 32px 28px;
+    box-shadow: 0 4px 40px rgba(14,26,19,0.08);
+  }
+  .card-footer {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 40px rgba(14,26,19,0.08);
+  }
+
+  /* Step panels */
+  .step { display: none; }
+  .step.active { display: block; animation: up 0.3s ease; }
+  @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .step-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    font-weight: 400;
+  }
+
+  /* Service cards */
+  .svc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .svc {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+    background: #fff;
+  }
+  .svc:hover { border-color: var(--canopy); background: var(--cream); }
+  .svc.on { border-color: var(--forest); background: #f0f5f2; }
+  .svc-ico {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    display: block;
+    opacity: 0.7;
+  }
+  .svc.on .svc-ico { opacity: 1; }
+  .svc-n { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .svc-d { font-size: 0.75rem; color: var(--muted); line-height: 1.45; font-weight: 400; }
+  .svc-tick {
+    position: absolute; top: 12px; right: 12px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: #fff;
+    font-size: 0.6rem;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .svc.on .svc-tick { opacity: 1; }
+
+  /* Form */
+  .fg { margin-bottom: 16px; }
+  .fg label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .fg input, .fg select, .fg textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--forest); }
+  .fg textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .budget-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .bp {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: 'Syne', sans-serif;
+    background: #fff;
+  }
+  .bp:hover { border-color: var(--canopy); color: var(--ink); }
+  .bp.on { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+  /* Payment */
+  .price-box {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
+  .price-row:last-child { margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 10px; font-weight: 600; }
+  .price-label { color: var(--muted); }
+  .price-val { color: var(--ink); font-weight: 600; }
+  .price-big { font-size: 1.1rem; color: var(--forest); }
+
+  #stripe-card-element {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  #stripe-card-element.StripeElement--focus { border-color: var(--forest); }
+  #stripe-error { color: #c0392b; font-size: 0.8rem; margin-top: 8px; min-height: 20px; }
+
+  .demo-notice {
+    background: rgba(200,146,42,0.1);
+    border: 1px solid rgba(200,146,42,0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* Summary */
+  .sum-block {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(14,26,19,0.06);
+    font-size: 0.82rem;
+  }
+  .sum-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .sum-k { color: var(--muted); }
+  .sum-v { font-weight: 600; text-align: right; max-width: 55%; color: var(--ink); }
+  .tag-svc {
+    display: inline-block;
+    background: var(--gold-pale);
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Confirmation */
+  .conf-wrap { text-align: center; padding: 20px 0 10px; }
+  .conf-circle {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: #e8f5e9;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 1.8rem;
+  }
+  .conf-ref {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--forest);
+    letter-spacing: 0.08em;
+    margin: 10px 0 6px;
+  }
+  .conf-note { font-size: 0.82rem; color: var(--muted); line-height: 1.7; max-width: 360px; margin: 0 auto 24px; font-weight: 400; }
+  .nxt { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .nxt-row { display: flex; gap: 12px; align-items: flex-start; }
+  .nxt-n {
+    width: 24px; height: 24px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--forest);
+    color: #fff;
+    font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .nxt-t { font-size: 0.8rem; color: var(--muted); line-height: 1.55; font-weight: 400; }
+  .nxt-t strong { display: block; color: var(--ink); font-size: 0.85rem; margin-bottom: 2px; }
+
+  /* Buttons */
+  .btn-back {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); padding: 9px 20px;
+    border-radius: 8px; font-size: 0.8rem;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { background: var(--cream); color: var(--ink); }
+  .btn-next {
+    background: var(--forest); border: none;
+    color: #fff; padding: 10px 26px;
+    border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    letter-spacing: 0.04em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-next:hover { opacity: 0.88; }
+  .btn-next:active { transform: scale(0.98); }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  .btn-pay {
+    background: var(--gold); border: none;
+    color: #fff; padding: 12px 28px;
+    border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    letter-spacing: 0.04em;
+    width: 100%;
+    margin-top: 16px;
+    transition: opacity 0.15s;
+  }
+  .btn-pay:hover { opacity: 0.9; }
+  .btn-pay:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .step-note { font-size: 0.7rem; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .hero { padding: 40px 20px 60px; }
+    .main { padding: 0 12px 60px; }
+    .card-body, .card-footer, .progress-wrap { padding-left: 18px; padding-right: 18px; }
+    .svc-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Afro Groove <em>Agency</em></div>
+  <div class="header-tag">Booking Portal</div>
+  <a href="/admin.html" class="admin-link">Admin ↗</a>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">DJ Bookings · Events · Artist Features · Licensing</div>
+  <h1 class="hero-title">Let's create something <em>unforgettable</em></h1>
+  <p class="hero-sub">Submit your enquiry and we'll come back with availability and a tailored proposal within 4 hours.</p>
+</section>
+
+<main class="main">
+
+  <div class="progress-wrap">
+    <div class="progress-steps">
+      <div class="ps"><div class="ps-dot active" id="d1">1</div><div class="ps-label active" id="l1">Service</div></div>
+      <div class="ps"><div class="ps-dot" id="d2">2</div><div class="ps-label" id="l2">Details</div></div>
+      <div class="ps"><div class="ps-dot" id="d3">3</div><div class="ps-label" id="l3">Deposit</div></div>
+      <div class="ps"><div class="ps-dot" id="d4">4</div><div class="ps-label" id="l4">Confirm</div></div>
+    </div>
+  </div>
+
+  <div class="card-body">
+
+    <!-- Step 1 -->
+    <div class="step active" id="s1">
+      <div class="step-title">What do you need?</div>
+      <div class="step-sub">Select all services that apply — you can book more than one.</div>
+      <div class="svc-grid">
+        <div class="svc" data-s="dj" onclick="toggle(this)">
+          <span class="svc-ico">🎧</span>
+          <div class="svc-n">DJ Booking</div>
+          <div class="svc-d">Events, clubs, festivals, private functions</div>
+          <div class="svc-tick">✓</div>
+        </div>
+        <div class="svc" data-s="event" onclick="toggle(this)">
+          <span class="svc-ico">🎪</span>
+          <div class="svc-n">Event Production</div>
+          <div class="svc-d">Sound, lighting, staging, full execution</div>
+          <div class="svc-tick">✓</div>
+        </div>
+        <div class="svc" data-s="artist" onclick="toggle(this)">
+          <span class="svc-ico">🌟</span>
+          <div class="svc-n">Artist Feature</div>
+          <div class="svc-d">Book talent from the AGA roster</div>
+          <div class="svc-tick">✓</div>
+        </div>
+        <div class="svc" data-s="licensing" onclick="toggle(this)">
+          <span class="svc-ico">🎵</span>
+          <div class="svc-n">Music Licensing</div>
+          <div class="svc-d">Sync, campaigns, ads, media placement</div>
+          <div class="svc-tick">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="s2">
+      <div class="step-title">Your details</div>
+      <div class="step-sub">The more context you share, the faster we can tailor a proposal.</div>
+
+      <div class="row2">
+        <div class="fg"><label>First name</label><input id="fn" type="text" placeholder="First name"/></div>
+        <div class="fg"><label>Last name</label><input id="ln" type="text" placeholder="Last name"/></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Email</label><input id="em" type="email" placeholder="you@example.com"/></div>
+        <div class="fg"><label>Phone</label><input id="ph" type="tel" placeholder="+1 or +27…"/></div>
+      </div>
+
+      <div id="f-dj" style="display:none">
+        <div class="row2">
+          <div class="fg"><label>Event date</label><input id="ed" type="date"/></div>
+          <div class="fg"><label>Event type</label>
+            <select id="et">
+              <option value="">Select…</option>
+              <option>Private party</option><option>Corporate event</option>
+              <option>Club night</option><option>Festival</option>
+              <option>Wedding</option><option>Brand activation</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="fg"><label>Venue / location</label><input id="vn" type="text" placeholder="Venue name or city"/></div>
+          <div class="fg"><label>Expected attendance</label>
+            <select id="at">
+              <option value="">Select…</option>
+              <option>Under 50</option><option>50 – 150</option>
+              <option>150 – 500</option><option>500 – 2000</option><option>2000+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="f-event" style="display:none">
+        <div class="fg"><label>Production scope</label>
+          <select id="sc">
+            <option value="">Select tier…</option>
+            <option>Tier 1 — Consultation only</option>
+            <option>Tier 2 — Partial (sound & lighting)</option>
+            <option>Tier 3 — Full production</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="f-artist" style="display:none">
+        <div class="fg"><label>Artist / genre preference</label>
+          <input id="ap" type="text" placeholder="Artist name, or Afrobeats, Amapiano, Afro-house…"/>
+        </div>
+      </div>
+
+      <div id="f-licensing" style="display:none">
+        <div class="fg"><label>Usage type</label>
+          <select id="ut">
+            <option value="">Select…</option>
+            <option>TV / Film sync</option><option>Brand / advertising campaign</option>
+            <option>Digital / social media</option><option>Radio</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Project description</label>
+          <textarea id="pd" placeholder="Brand, platform, intended use, timeline…"></textarea>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Budget range</label>
+        <div class="budget-row">
+          <div class="bp" onclick="setB(this,'<R5k')">Under R5k</div>
+          <div class="bp" onclick="setB(this,'R5k–R15k')">R5k – R15k</div>
+          <div class="bp" onclick="setB(this,'R15k–R50k')">R15k – R50k</div>
+          <div class="bp" onclick="setB(this,'R50k–R150k')">R50k – R150k</div>
+          <div class="bp" onclick="setB(this,'R150k+')">R150k +</div>
+          <div class="bp" onclick="setB(this,'discuss')">Let's discuss</div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Additional notes</label>
+        <textarea id="nt" placeholder="Theme, special requirements, anything else we should know…"></textarea>
+      </div>
+    </div>
+
+    <!-- Step 3: Deposit -->
+    <div class="step" id="s3">
+      <div class="step-title">Secure your booking</div>
+      <div class="step-sub">A 50% deposit is required to confirm your booking. Pay securely via Stripe — your card details are never stored by us.</div>
+
+      <div class="demo-notice" id="demoNotice">
+        ⚡ Running in demo mode — no real payment will be taken. Add your Stripe key to .env to enable live payments.
+      </div>
+
+      <div class="price-box">
+        <div class="price-row"><span class="price-label">Service(s)</span><span class="price-val" id="ppSvcs">—</span></div>
+        <div class="price-row"><span class="price-label">Estimated total</span><span class="price-val" id="ppTotal">—</span></div>
+        <div class="price-row"><span class="price-label">Deposit (50%) due now</span><span class="price-val price-big" id="ppDeposit">—</span></div>
+      </div>
+
+      <div class="fg"><label>Card details</label>
+        <div id="stripe-card-element">
+          <div style="padding:2px 0; font-size:0.82rem; color:var(--muted); font-family:'Syne',sans-serif;">
+            💳 Card field will appear here when Stripe is configured
+          </div>
+        </div>
+        <div id="stripe-error"></div>
+      </div>
+
+      <button class="btn-pay" id="payBtn" onclick="handlePayment()">Pay Deposit & Confirm Booking →</button>
+    </div>
+
+    <!-- Step 4: Confirmation -->
+    <div class="step" id="s4">
+      <div class="conf-wrap">
+        <div class="conf-circle">✅</div>
+        <div style="font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)">Booking reference</div>
+        <div class="conf-ref" id="confRef">AGA-XXXXXX</div>
+        <p class="conf-note">Your booking is confirmed and your deposit has been received. We'll be in touch within 4 business hours with full details.</p>
+        <div class="nxt">
+          <div class="nxt-row"><div class="nxt-n">1</div><div class="nxt-t"><strong>Confirmation email sent</strong>A copy of your booking details has been sent to your inbox.</div></div>
+          <div class="nxt-row"><div class="nxt-n">2</div><div class="nxt-t"><strong>We prepare your brief</strong>Your booking manager reviews your brief and confirms all logistics.</div></div>
+          <div class="nxt-row"><div class="nxt-n">3</div><div class="nxt-t"><strong>Full contract issued</strong>You'll receive the formal contract and remaining balance terms within 24 hours.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card-footer">
+    <button class="btn-back" id="btnBack" style="visibility:hidden" onclick="back()">← Back</button>
+    <span class="step-note" id="stepNote">Step 1 of 3</span>
+    <button class="btn-next" id="btnNext" onclick="next()" disabled>Continue →</button>
+  </div>
+
+</main>
+
+<script>
+const API = '';
+let step = 1;
+let svcs = [];
+let budget = '';
+let bookingId = '';
+
+const svcLabels = { dj:'DJ Booking', event:'Event Production', artist:'Artist Feature', licensing:'Music Licensing' };
+const budgetEstimates = { '<R5k':5000,'R5k–R15k':12000,'R15k–R50k':32000,'R50k–R150k':100000,'R150k+':200000,'discuss':30000 };
+
+function toggle(el) {
+  const s = el.dataset.s;
+  el.classList.toggle('on');
+  svcs = [...document.querySelectorAll('.svc.on')].map(e => e.dataset.s);
+  document.getElementById('btnNext').disabled = svcs.length === 0;
+}
+
+function setB(el, v) {
+  document.querySelectorAll('.bp').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  budget = v;
+}
+
+function showConditional() {
+  ['dj','event','artist','licensing'].forEach(s => {
+    const el = document.getElementById('f-' + s);
+    if (el) el.style.display = svcs.includes(s) ? 'block' : 'none';
+  });
+}
+
+function setProgress(n) {
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById('d'+i), l = document.getElementById('l'+i);
+    if (i < n) { d.className = 'ps-dot done'; d.textContent = '✓'; }
+    else if (i === n) { d.className = 'ps-dot active'; d.textContent = i; }
+    else { d.className = 'ps-dot'; d.textContent = i; }
+    l.className = 'ps-label' + (i === n ? ' active' : '');
+  }
+}
+
+function setPricing() {
+  const svcText = svcs.map(s => svcLabels[s]).join(', ') || '—';
+  const est = budgetEstimates[budget] || 20000;
+  const dep = Math.round(est * 0.5);
+  document.getElementById('ppSvcs').textContent = svcText;
+  document.getElementById('ppTotal').textContent = 'R' + est.toLocaleString();
+  document.getElementById('ppDeposit').textContent = 'R' + dep.toLocaleString();
+}
+
+async function submitBooking() {
+  const body = {
+    firstName: document.getElementById('fn').value,
+    lastName: document.getElementById('ln').value,
+    email: document.getElementById('em').value,
+    phone: document.getElementById('ph').value,
+    services: svcs,
+    eventDate: document.getElementById('ed')?.value,
+    eventType: document.getElementById('et')?.value,
+    venue: document.getElementById('vn')?.value,
+    attendance: document.getElementById('at')?.value,
+    scope: document.getElementById('sc')?.value,
+    artistPref: document.getElementById('ap')?.value,
+    usageType: document.getElementById('ut')?.value,
+    projectDesc: document.getElementById('pd')?.value,
+    budget,
+    additionalNotes: document.getElementById('nt').value,
+  };
+  try {
+    const res = await fetch(API + '/api/bookings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    bookingId = data.id;
+    return data.ref;
+  } catch(e) { return 'AGA-DEMO-' + Math.random().toString(36).slice(2,7).toUpperCase(); }
+}
+
+async function handlePayment() {
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.textContent = 'Processing…';
+  const ref = await submitBooking();
+  setTimeout(() => {
+    document.getElementById('confRef').textContent = ref;
+    goStep(4);
+  }, 1400);
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  setProgress(n);
+  step = n;
+  const back = document.getElementById('btnBack');
+  const next = document.getElementById('btnNext');
+  const note = document.getElementById('stepNote');
+  back.style.visibility = (n > 1 && n < 4) ? 'visible' : 'hidden';
+  if (n === 4) { next.style.display = 'none'; back.style.visibility = 'hidden'; note.textContent = 'Booking confirmed'; }
+  else if (n === 3) { next.style.display = 'none'; note.textContent = 'Step 3 of 3'; }
+  else { next.style.display = 'block'; next.disabled = svcs.length === 0; note.textContent = 'Step ' + n + ' of 3'; next.textContent = n === 2 ? 'Review & Pay →' : 'Continue →'; }
+}
+
+function next() {
+  if (step === 1) { showConditional(); goStep(2); document.getElementById('btnNext').disabled = false; }
+  else if (step === 2) { setPricing(); goStep(3); }
+}
+
+function back() {
+  if (step === 3) goStep(2);
+  else if (step === 2) goStep(1);
+}
+</script>
+
+</body>
+</html>
